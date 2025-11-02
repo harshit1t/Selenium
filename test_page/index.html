@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern UI Automation Test Suite</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --border: #e5e7eb;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --shadow-lg: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        /* Hamburger Menu */
+        .hamburger {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            cursor: pointer;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        
+        .hamburger:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .hamburger-icon {
+            width: 25px;
+            height: 2px;
+            background: var(--dark);
+            display: block;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .hamburger-icon::before,
+        .hamburger-icon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: var(--dark);
+            transition: all 0.3s ease;
+        }
+        
+        .hamburger-icon::before {
+            top: -8px;
+        }
+        
+        .hamburger-icon::after {
+            top: 8px;
+        }
+        
+        .hamburger.active .hamburger-icon {
+            background: transparent;
+        }
+        
+        .hamburger.active .hamburger-icon::before {
+            top: 0;
+            transform: rotate(45deg);
+        }
+        
+        .hamburger.active .hamburger-icon::after {
+            top: 0;
+            transform: rotate(-45deg);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: -300px;
+            top: 0;
+            width: 300px;
+            height: 100vh;
+            background: white;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            z-index: 999;
+            padding: 80px 20px 20px;
+            overflow-y: auto;
+        }
+        
+        .sidebar.active {
+            left: 0;
+        }
+        
+        .sidebar-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sidebar-item:hover {
+            background: var(--light);
+            transform: translateX(5px);
+        }
+        
+        .sidebar-item i {
+            color: var(--primary);
+        }
+        
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" fill="%23ffffff"/></svg>') no-repeat bottom;
+            background-size: cover;
+            opacity: 0.1;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 800;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Content Area */
+        .content {
+            padding: 40px;
+        }
+        
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        /* Card Component */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+        
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3em;
+        }
+        
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        input[type="date"],
+        input[type="range"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        /* Button Styles */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            margin: 5px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #db2777;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border);
+            transition: .4s;
+            border-radius: 30px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+        
+        /* Checkbox & Radio */
+        .custom-checkbox,
+        .custom-radio {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+        
+        .custom-checkbox input,
+        .custom-radio input {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+        
+        /* Dropdown/Select */
+        .custom-select {
+            position: relative;
+        }
+        
+        .custom-select select {
+            appearance: none;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path fill="%236366f1" d="M10.293 3.293 6 7.586 1.707 3.293A1 1 0 0 0 .293 4.707l5 5a1 1 0 0 0 1.414 0l5-5a1 1 0 1 0-1.414-1.414z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            padding-right: 40px;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .modal-footer {
+            padding: 20px 25px;
+            background: var(--light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .close {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .close:hover {
+            transform: rotate(90deg);
+        }
+        
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        /* Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 5px;
+            background: var(--border);
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: none;
+        }
+        
+        /* Dropdown Menu */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: var(--shadow);
+            border-radius: 8px;
+            z-index: 1;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+        
+        .dropdown-content a {
+            color: var(--dark);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+        }
+        
+        .dropdown-content a:hover {
+            background-color: var(--light);
+            padding-left: 20px;
+        }
+        
+        .dropdown.active .dropdown-content {
+            display: block;
+        }
+        
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            z-index: 3000;
+            display: none;
+            animation: slideIn 0.3s ease;
+            min-width: 300px;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+        
+        .toast.error {
+            border-left: 4px solid var(--danger);
+        }
+        
+        .toast.info {
+            border-left: 4px solid var(--primary);
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #6b7280;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        
+        .tab:hover {
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .badge-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .badge-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        /* Spinner */
+        .spinner {
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Accordion */
+        .accordion-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        
+        .accordion-header {
+            background: var(--light);
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .accordion-header:hover {
+            background: #f3f4f6;
+        }
+        
+        .accordion-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding: 0 15px;
+        }
+        
+        .accordion-item.active .accordion-body {
+            max-height: 500px;
+            padding: 15px;
+        }
+        
+        .accordion-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+        
+        /* Alert Box */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .alert.show {
+            display: block;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid var(--success);
+        }
+        
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid var(--danger);
+        }
+        
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid var(--primary);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hamburger Menu -->
+    <div class="hamburger" id="hamburger">
+        <span class="hamburger-icon"></span>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-item" data-section="login"><i class="fas fa-sign-in-alt"></i> Login</div>
+        <div class="sidebar-item" data-section="buttons"><i class="fas fa-mouse-pointer"></i> Buttons</div>
+        <div class="sidebar-item" data-section="forms"><i class="fas fa-keyboard"></i> Forms</div>
+        <div class="sidebar-item" data-section="toggles"><i class="fas fa-toggle-on"></i> Toggles</div>
+        <div class="sidebar-item" data-section="dropdowns"><i class="fas fa-caret-down"></i> Dropdowns</div>
+        <div class="sidebar-item" data-section="modals"><i class="fas fa-window-restore"></i> Modals</div>
+        <div class="sidebar-item" data-section="sliders"><i class="fas fa-sliders-h"></i> Sliders</div>
+        <div class="sidebar-item" data-section="tabs"><i class="fas fa-folder"></i> Tabs</div>
+        <div class="sidebar-item" data-section="accordions"><i class="fas fa-list"></i> Accordions</div>
+        <div class="sidebar-item" data-section="misc"><i class="fas fa-star"></i> Misc</div>
+    </div>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 id="pageTitle"><i class="fas fa-robot"></i> Modern UI Automation Test Suite</h1>
+            <p>Comprehensive testing platform with 12+ interactive UI elements and API integration</p>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <!-- Toast Notification -->
+            <div class="toast" id="toast">
+                <strong id="toastTitle">Success!</strong>
+                <p id="toastMessage">Operation completed successfully</p>
+            </div>
+            
+            <!-- Login Section -->
+            <section id="login-section">
+                <div class="card">
+                    <h3><i class="fas fa-lock"></i> 1. Login Form <span class="badge badge-primary"></span></h3>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="username"><i class="fas fa-user"></i> Username</label>
+                            <input type="text" id="username" placeholder="Enter username (try: admin)" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password"><i class="fas fa-key"></i> Password</label>
+                            <input type="password" id="password" placeholder="Enter password (try: password123)" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="loginBtn">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </button>
+                        <button type="button" class="btn btn-outline" id="clearLoginBtn">
+                            <i class="fas fa-eraser"></i> Clear
+                        </button>
+                    </form>
+                </div>
+            </section>
+            
+            <!-- Buttons Section -->
+            <section id="buttons-section">
+                <div class="card">
+                    <h3><i class="fas fa-mouse-pointer"></i> 2. Interactive Buttons <span class="badge badge-primary"></span></h3>
+                    <button class="btn btn-primary" id="apiBtn1"><i class="fas fa-sync"></i> Fetch Users</button>
+                    <button class="btn btn-secondary" id="apiBtn2"><i class="fas fa-database"></i> Load Items</button>
+                    <button class="btn btn-success" id="apiBtn3"><i class="fas fa-check"></i> Submit Data</button>
+                    <button class="btn btn-danger" id="apiBtn4"><i class="fas fa-times"></i> Delete Item</button>
+                    <button class="btn btn-outline" id="apiBtn5"><i class="fas fa-download"></i> Download</button>
+                    <div id="buttonResult" class="alert"></div>
+                </div>
+            </section>
+            
+            <!-- Grid Layout -->
+            <div class="grid">
+                <!-- Checkboxes -->
+                <div class="card">
+                    <h3><i class="fas fa-check-square"></i> 3. Checkboxes <span class="badge badge-success"></span></h3>
+                    <div class="custom-checkbox">
+                        <input type="checkbox" id="check1" value="option1">
+                        <label for="check1">Enable notifications</label>
+                    </div>
+                    <div class="custom-checkbox">
+                        <input type="checkbox" id="check2" value="option2">
+                        <label for="check2">Auto-save data</label>
+                    </div>
+                    <div class="custom-checkbox">
+                        <input type="checkbox" id="check3" value="option3">
+                        <label for="check3">Dark mode</label>
+                    </div>
+                    <button class="btn btn-primary" id="saveCheckboxes"><i class="fas fa-save"></i> Save Preferences</button>
+                </div>
+                
+                <!-- Dropdown -->
+                <div class="card">
+                    <h3><i class="fas fa-list"></i> 4. Dropdown Select <span class="badge badge-primary"></span></h3>
+                    <div class="form-group custom-select">
+                        <label for="categorySelect">Select Category</label>
+                        <select id="categorySelect">
+                            <option value="">Choose a category...</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="clothing">Clothing</option>
+                            <option value="books">Books</option>
+                            <option value="food">Food</option>
+                            <option value="sports">Sports</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" id="fetchCategory"><i class="fas fa-search"></i> Fetch Items</button>
+                    <div id="categoryResult"></div>
+                </div>
+                
+                <!-- Toggle Switch -->
+                <div class="card">
+                    <h3><i class="fas fa-toggle-on"></i> 5. Toggle Switches <span class="badge badge-success"></span></h3>
+                    <div class="form-group">
+                        <label>Email Notifications</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle1">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>SMS Alerts</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle2">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>Push Notifications</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle3">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <button class="btn btn-success" id="saveToggles"><i class="fas fa-save"></i> Update Settings</button>
+                </div>
+            </div>
+            
+            <!-- Dropdown Menu -->
+            <div class="card">
+                <h3><i class="fas fa-caret-down"></i> 6. Dropdown Menu <span class="badge badge-primary"></span></h3>
+                <div class="dropdown" id="actionDropdown">
+                    <button class="btn btn-primary"><i class="fas fa-ellipsis-v"></i> Actions</button>
+                    <div class="dropdown-content">
+                        <a href="#" data-action="view"><i class="fas fa-eye"></i> View Details</a>
+                        <a href="#" data-action="edit"><i class="fas fa-edit"></i> Edit Item</a>
+                        <a href="#" data-action="delete"><i class="fas fa-trash"></i> Delete Item</a>
+                        <a href="#" data-action="share"><i class="fas fa-share"></i> Share</a>
+                        <a href="#" data-action="download"><i class="fas fa-download"></i> Download</a>
+                    </div>
+                </div>
+                <div id="dropdownResult" class="alert"></div>
+            </div>
+            
+            <!-- Modal -->
+            <div class="card">
+                <h3><i class="fas fa-window-restore"></i> 7. Modal Dialog <span class="badge badge-primary"></span></h3>
+                <button class="btn btn-primary" id="openModal"><i class="fas fa-plus"></i> Open Modal</button>
+                <button class="btn btn-secondary" id="openFormModal"><i class="fas fa-edit"></i> Form Modal</button>
+            </div>
+            
+            <!-- Range Slider -->
+            <div class="card">
+                <h3><i class="fas fa-sliders-h"></i> 8. Range Slider <span class="badge badge-success"></span></h3>
+                <div class="form-group">
+                    <label>Price Range: $<span id="priceValue">50</span></label>
+                    <input type="range" id="priceRange" min="0" max="100" value="50">
+                </div>
+                <div class="form-group">
+                    <label>Quantity: <span id="quantityValue">5</span></label>
+                    <input type="range" id="quantityRange" min="1" max="10" value="5">
+                </div>
+                <button class="btn btn-primary" id="applyFilters"><i class="fas fa-filter"></i> Apply Filters</button>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="card">
+                <h3><i class="fas fa-folder"></i> 9. Tabs <span class="badge badge-primary"></span></h3>
+                <div class="tabs">
+                    <button class="tab active" data-tab="tab1"><i class="fas fa-home"></i> Dashboard</button>
+                    <button class="tab" data-tab="tab2"><i class="fas fa-user"></i> Profile</button>
+                    <button class="tab" data-tab="tab3"><i class="fas fa-cog"></i> Settings</button>
+                    <button class="tab" data-tab="tab4"><i class="fas fa-chart-bar"></i> Analytics</button>
+                </div>
+                <div class="tab-content active" id="tab1">
+                    <h4>Dashboard</h4>
+                    <p>Welcome to your dashboard! <button class="btn btn-primary btn-sm" id="loadDashboard"><i class="fas fa-sync"></i> Refresh</button></p>
+                    <div id="dashboardData"></div>
+                </div>
+                <div class="tab-content" id="tab2">
+                    <h4>Profile</h4>
+                    <p>Manage your profile settings. <button class="btn btn-secondary btn-sm" id="loadProfile"><i class="fas fa-user"></i> Load Profile</button></p>
+                    <div id="profileData"></div>
+                </div>
+                <div class="tab-content" id="tab3">
+                    <h4>Settings</h4>
+                    <p>Configure your preferences. <button class="btn btn-success btn-sm" id="loadSettings"><i class="fas fa-cog"></i> Load Settings</button></p>
+                </div>
+                <div class="tab-content" id="tab4">
+                    <h4>Analytics</h4>
+                    <p>View your analytics data. <button class="btn btn-primary btn-sm" id="loadAnalytics"><i class="fas fa-chart-bar"></i> Load Data</button></p>
+                </div>
+            </div>
+            
+            <!-- Accordion -->
+            <div class="card">
+                <h3><i class="fas fa-list"></i> 10. Accordion <span class="badge badge-primary"></span></h3>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span><i class="fas fa-question-circle"></i> What is UI Automation?</span>
+                        <i class="fas fa-chevron-down accordion-icon"></i>
+                    </div>
+                    <div class="accordion-body">
+                        <p>UI Automation is the process of testing user interfaces automatically using specialized tools. 
+                        <button class="btn btn-primary btn-sm" id="learnMore1"><i class="fas fa-book"></i> Learn More</button></p>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span><i class="fas fa-code"></i> How to get started?</span>
+                        <i class="fas fa-chevron-down accordion-icon"></i>
+                    </div>
+                    <div class="accordion-body">
+                        <p>Start by installing Selenium and setting up your test environment. 
+                        <button class="btn btn-secondary btn-sm" id="getStarted"><i class="fas fa-play"></i> Get Started</button></p>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span><i class="fas fa-rocket"></i> Advanced Features</span>
+                        <i class="fas fa-chevron-down accordion-icon"></i>
+                    </div>
+                    <div class="accordion-body">
+                        <p>Explore advanced features like parallel testing, cross-browser testing, and CI/CD integration. 
+                        <button class="btn btn-success btn-sm" id="advancedFeatures"><i class="fas fa-star"></i> Explore</button></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Search -->
+            <div class="card">
+                <h3><i class="fas fa-search"></i> 11. Search with Autocomplete <span class="badge badge-primary"></span></h3>
+                <div class="form-group">
+                    <input type="text" id="searchInput" placeholder="Search products..." autocomplete="off">
+                </div>
+                <button class="btn btn-primary" id="searchBtn"><i class="fas fa-search"></i> Search</button>
+                <div id="searchResults"></div>
+            </div>
+            
+            <!-- Form -->
+            <div class="card">
+                <h3><i class="fas fa-edit"></i> 12. Complete Form <span class="badge badge-primary"></span></h3>
+                <form id="completeForm">
+                    <div class="grid">
+                        <div class="form-group">
+                            <label for="fullName">Full Name</label>
+                            <input type="text" id="fullName" placeholder="John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" placeholder="john@example.com" required>
+                        </div>
+                    </div>
+                    <div class="grid">
+                        <div class="form-group custom-select">
+                            <label for="country">Country</label>
+                            <select id="country" required>
+                                <option value="">Select country...</option>
+                                <option value="us">United States</option>
+                                <option value="uk">United Kingdom</option>
+                                <option value="ca">Canada</option>
+                                <option value="in">India</option>
+                                <option value="au">Australia</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone</label>
+                            <input type="text" id="phone" placeholder="+1 234 567 8900">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" rows="4" placeholder="Enter your message..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-paper-plane"></i> Submit Form</button>
+                    <button type="reset" class="btn btn-outline"><i class="fas fa-undo"></i> Reset</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal 1 -->
+    <div id="modal1" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-info-circle"></i> Information</h2>
+                <button class="close" id="closeModal1">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>This is a beautiful modal dialog with API integration!</p>
+                <button class="btn btn-primary" id="modalApiCall"><i class="fas fa-sync"></i> Make API Call</button>
+                <div id="modalResult"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="modalCancel">Cancel</button>
+                <button class="btn btn-primary" id="modalOk">OK</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal 2 (Form Modal) -->
+    <div id="modal2" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Add New Item</h2>
+                <button class="close" id="closeModal2">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="modalForm">
+                    <div class="form-group">
+                        <label for="itemName">Item Name</label>
+                        <input type="text" id="itemName" placeholder="Enter item name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemPrice">Price</label>
+                        <input type="number" id="itemPrice" placeholder="0.00" step="0.01" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="modalFormCancel">Cancel</button>
+                <button class="btn btn-success" id="modalFormSubmit"><i class="fas fa-check"></i> Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        
+        // Utility: Show Toast
+        function showToast(title, message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.className = `toast ${type}`;
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Utility: Make API Call
+        async function makeAPICall(endpoint, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method,
+                    headers: { 'Content-Type': 'application/json' }
+                };
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return { error: error.message };
+            }
+        }
+        
+        // 1. Hamburger Menu
+        document.getElementById('hamburger').addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+        
+        // Sidebar navigation
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const section = this.dataset.section;
+                document.getElementById(`${section}-section`)?.scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('sidebar').classList.remove('active');
+                document.getElementById('hamburger').classList.remove('active');
+            });
+        });
+        
+        // 2. Login Form
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            const result = await makeAPICall('/login', 'POST', { username, password });
+            if (result.success) {
+                showToast('Success!', result.message, 'success');
+            } else {
+                showToast('Error!', result.message || 'Login failed', 'error');
+            }
+        });
+        
+        document.getElementById('clearLoginBtn').addEventListener('click', () => {
+            document.getElementById('loginForm').reset();
+        });
+        
+        // 3. API Buttons
+        document.getElementById('apiBtn1').addEventListener('click', async () => {
+            const result = await makeAPICall('/users');
+            document.getElementById('buttonResult').className = 'alert alert-success show';
+            document.getElementById('buttonResult').innerHTML = `<strong>Users loaded:</strong> ${result.count || 0} users found`;
+        });
+        
+        document.getElementById('apiBtn2').addEventListener('click', async () => {
+            const result = await makeAPICall('/items');
+            document.getElementById('buttonResult').className = 'alert alert-info show';
+            document.getElementById('buttonResult').innerHTML = `<strong>Items loaded:</strong> ${result.total || 0} items available`;
+        });
+        
+        document.getElementById('apiBtn3').addEventListener('click', async () => {
+            const result = await makeAPICall('/submit-form', 'POST', { data: 'test' });
+            showToast('Success!', 'Data submitted successfully', 'success');
+        });
+        
+        document.getElementById('apiBtn4').addEventListener('click', () => {
+            showToast('Deleted!', 'Item deleted successfully', 'error');
+        });
+        
+        document.getElementById('apiBtn5').addEventListener('click', () => {
+            showToast('Download Started!', 'Your download will begin shortly', 'info');
+        });
+        
+        // 4. Checkboxes
+        document.getElementById('saveCheckboxes').addEventListener('click', async () => {
+            const preferences = {
+                notifications: document.getElementById('check1').checked,
+                autoSave: document.getElementById('check2').checked,
+                darkMode: document.getElementById('check3').checked
+            };
+            const result = await makeAPICall('/submit-form', 'POST', { preferences });
+            showToast('Saved!', 'Preferences saved successfully', 'success');
+        });
+        
+        // 5. Dropdown Select
+        document.getElementById('fetchCategory').addEventListener('click', async () => {
+            const category = document.getElementById('categorySelect').value;
+            if (!category) {
+                showToast('Error!', 'Please select a category', 'error');
+                return;
+            }
+            const result = await makeAPICall(`/items?category=${category}`);
+            document.getElementById('categoryResult').innerHTML = `<p class="alert alert-success show">Found ${result.total || 0} items in category: ${category}</p>`;
+        });
+        
+        // 6. Toggle Switches
+        document.getElementById('saveToggles').addEventListener('click', async () => {
+            const settings = {
+                email: document.getElementById('toggle1').checked,
+                sms: document.getElementById('toggle2').checked,
+                push: document.getElementById('toggle3').checked
+            };
+            const result = await makeAPICall('/submit-form', 'POST', { settings });
+            showToast('Updated!', 'Settings updated successfully', 'success');
+        });
+        
+        // 7. Dropdown Menu
+        document.getElementById('actionDropdown').addEventListener('click', function(e) {
+            if (e.target.closest('.btn')) {
+                this.classList.toggle('active');
+            }
+        });
+        
+        document.querySelectorAll('#actionDropdown .dropdown-content a').forEach(link => {
+            link.addEventListener('click', async (e) => {
+                e.preventDefault();
+                const action = e.currentTarget.dataset.action;
+                const result = await makeAPICall('/submit-form', 'POST', { action });
+                document.getElementById('dropdownResult').className = 'alert alert-info show';
+                document.getElementById('dropdownResult').textContent = `Action performed: ${action}`;
+                document.getElementById('actionDropdown').classList.remove('active');
+            });
+        });
+        
+        // 8. Modals
+        const modal1 = document.getElementById('modal1');
+        const modal2 = document.getElementById('modal2');
+        
+        document.getElementById('openModal').addEventListener('click', () => {
+            modal1.style.display = 'block';
+        });
+        
+        document.getElementById('openFormModal').addEventListener('click', () => {
+            modal2.style.display = 'block';
+        });
+        
+        document.getElementById('closeModal1').addEventListener('click', () => {
+            modal1.style.display = 'none';
+        });
+        
+        document.getElementById('closeModal2').addEventListener('click', () => {
+            modal2.style.display = 'none';
+        });
+        
+        document.getElementById('modalCancel').addEventListener('click', () => {
+            modal1.style.display = 'none';
+        });
+        
+        document.getElementById('modalFormCancel').addEventListener('click', () => {
+            modal2.style.display = 'none';
+        });
+        
+        document.getElementById('modalOk').addEventListener('click', () => {
+            modal1.style.display = 'none';
+            showToast('Success!', 'Modal action completed', 'success');
+        });
+        
+        document.getElementById('modalApiCall').addEventListener('click', async () => {
+            const result = await makeAPICall('/items');
+            document.getElementById('modalResult').innerHTML = `<p class="alert alert-success show">API call successful! Found ${result.total || 0} items</p>`;
+        });
+        
+        document.getElementById('modalFormSubmit').addEventListener('click', async () => {
+            const data = {
+                name: document.getElementById('itemName').value,
+                price: document.getElementById('itemPrice').value
+            };
+            const result = await makeAPICall('/submit-form', 'POST', data);
+            modal2.style.display = 'none';
+            showToast('Success!', 'Item added successfully', 'success');
+        });
+        
+        // Close modals on outside click
+        window.addEventListener('click', (e) => {
+            if (e.target === modal1) modal1.style.display = 'none';
+            if (e.target === modal2) modal2.style.display = 'none';
+        });
+        
+        // 9. Range Sliders
+        document.getElementById('priceRange').addEventListener('input', (e) => {
+            document.getElementById('priceValue').textContent = e.target.value;
+            updateProgress();
+        });
+        
+        document.getElementById('quantityRange').addEventListener('input', (e) => {
+            document.getElementById('quantityValue').textContent = e.target.value;
+            updateProgress();
+        });
+        
+        function updateProgress() {
+            const price = document.getElementById('priceRange').value;
+            document.getElementById('progressFill').style.width = price + '%';
+        }
+        
+        document.getElementById('applyFilters').addEventListener('click', async () => {
+            const filters = {
+                price: document.getElementById('priceRange').value,
+                quantity: document.getElementById('quantityRange').value
+            };
+            const result = await makeAPICall('/search', 'GET');
+            showToast('Filters Applied!', `Price: $${filters.price}, Quantity: ${filters.quantity}`, 'success');
+        });
+        
+        // 10. Tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab).classList.add('active');
+            });
+        });
+        
+        document.getElementById('loadDashboard').addEventListener('click', async () => {
+            const result = await makeAPICall('/items');
+            document.getElementById('dashboardData').innerHTML = `<p class="alert alert-success show">Dashboard loaded! ${result.total || 0} items</p>`;
+        });
+        
+        document.getElementById('loadProfile').addEventListener('click', async () => {
+            const result = await makeAPICall('/users');
+            document.getElementById('profileData').innerHTML = `<p class="alert alert-info show">Profile loaded! ${result.count || 0} users</p>`;
+        });
+        
+        document.getElementById('loadSettings').addEventListener('click', async () => {
+            showToast('Loaded!', 'Settings loaded successfully', 'success');
+        });
+        
+        document.getElementById('loadAnalytics').addEventListener('click', async () => {
+            showToast('Loaded!', 'Analytics data loaded', 'info');
+        });
+        
+        // 11. Accordion
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', function() {
+                const item = this.parentElement;
+                const isActive = item.classList.contains('active');
+                
+                document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('active'));
+                
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+        
+        document.getElementById('learnMore1').addEventListener('click', async () => {
+            const result = await makeAPICall('/items');
+            showToast('Info!', 'Loading more information...', 'info');
+        });
+        
+        document.getElementById('getStarted').addEventListener('click', async () => {
+            const result = await makeAPICall('/users');
+            showToast('Welcome!', 'Getting started guide loaded', 'success');
+        });
+        
+        document.getElementById('advancedFeatures').addEventListener('click', async () => {
+            const result = await makeAPICall('/items');
+            showToast('Advanced!', 'Exploring advanced features', 'info');
+        });
+        
+        // 12. Search
+        document.getElementById('searchBtn').addEventListener('click', async () => {
+            const query = document.getElementById('searchInput').value;
+            if (!query) {
+                showToast('Error!', 'Please enter a search query', 'error');
+                return;
+            }
+            const result = await makeAPICall(`/search?q=${encodeURIComponent(query)}`);
+            document.getElementById('searchResults').innerHTML = `
+                <div class="alert alert-success show">
+                    <strong>Search Results for "${query}":</strong><br>
+                    Found ${result.count || 0} results
+                </div>
+            `;
+        });
+        
+        // 13. Complete Form
+        document.getElementById('completeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = {
+                name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                country: document.getElementById('country').value,
+                phone: document.getElementById('phone').value,
+                message: document.getElementById('message').value
+            };
+            const result = await makeAPICall('/submit-form', 'POST', formData);
+            showToast('Success!', 'Form submitted successfully', 'success');
+            document.getElementById('completeForm').reset();
+        });
+    </script>
+</body>
+</html>
